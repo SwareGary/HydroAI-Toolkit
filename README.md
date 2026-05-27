@@ -40,6 +40,8 @@
 - 全局搜索（`Ctrl+K`）
 - 响应式设计，支持移动端
 
+![文献管理](screenshots/documentary.png)
+
 ## 使用方式
 
 **无需安装任何依赖**，直接在浏览器中打开 `Hydrology.html` 即可使用。
@@ -50,16 +52,6 @@ git clone https://github.com/SwareGary/HydroAI-Toolkit.git
 
 # 或者直接下载 Hydrology.html，双击打开
 ```
-
-## 截图
-
-<!-- 请替换为实际截图 -->
-| 功能 | 截图 |
-|------|------|
-| 页面概览 | ![概览](screenshots/overview.png) |
-| 指标计算器 | ![计算器](screenshots/calculator.png) |
-| 时序可视化 | ![可视化](screenshots/visualization.png) |
-| 文献管理 | ![文献](screenshots/documentary.png) |
 
 ## 技术栈
 
