@@ -1,0 +1,3251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroAI Toolkit - 水文AI研究工具箱</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.8);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(99, 102, 241, 0.4);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --gradient-1: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
+            --gradient-2: linear-gradient(135deg, #06b6d4, #3b82f6);
+            --gradient-3: linear-gradient(135deg, #f59e0b, #ef4444);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+        }
+
+        html.light {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --bg-glass: rgba(0, 0, 0, 0.02);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --border-hover: rgba(99, 102, 241, 0.5);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent-glow: rgba(99, 102, 241, 0.1);
+            --success-glow: rgba(16, 185, 129, 0.1);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+        html.light .bg-decoration::before,
+        html.light .bg-decoration::after {
+            opacity: 0.3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            min-height: 100vh;
+        }
+
+        /* 背景装饰 */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-decoration::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+            animation: float 20s ease-in-out infinite;
+        }
+        .bg-decoration::after {
+            content: '';
+            position: absolute;
+            bottom: -10%;
+            left: -5%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.06) 0%, transparent 70%);
+            animation: float 25s ease-in-out infinite reverse;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-3deg); }
+        }
+
+        /* 布局 */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 24px 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        .sidebar-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .nav-section {
+            margin-bottom: 24px;
+        }
+        .nav-section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-item:hover {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+        }
+        .nav-item.active {
+            background: var(--accent-glow);
+            color: var(--accent-light);
+        }
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* 主内容 */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 32px;
+            max-width: 1200px;
+        }
+
+        /* 顶部栏 */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            max-width: 480px;
+        }
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 18px;
+            height: 18px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .search-shortcut {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        /* 统计卡片 */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+        }
+        .stat-icon.purple { background: rgba(99, 102, 241, 0.15); }
+        .stat-icon.blue { background: rgba(59, 130, 246, 0.15); }
+        .stat-icon.cyan { background: rgba(6, 182, 212, 0.15); }
+        .stat-icon.amber { background: rgba(245, 158, 11, 0.15); }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* 分类区块 */
+        .category-section {
+            margin-bottom: 40px;
+            scroll-margin-top: 20px;
+        }
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .category-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: var(--accent-glow);
+        }
+        .category-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .category-count {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--bg-glass);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* 符号网格 */
+        .symbols-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .symbol-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            backdrop-filter: blur(8px);
+            overflow: hidden;
+        }
+        .symbol-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .symbol-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.1);
+        }
+        .symbol-card:hover::before {
+            opacity: 1;
+        }
+        .symbol-card:active {
+            transform: translateY(-2px);
+        }
+        .symbol-card.copied {
+            border-color: var(--success);
+            background: var(--success-glow);
+        }
+        .symbol-card.copied::before {
+            background: var(--success);
+            opacity: 1;
+        }
+        .symbol-card.hidden {
+            display: none;
+        }
+        .copy-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            font-weight: 500;
+        }
+        .symbol-card:hover .copy-badge {
+            opacity: 1;
+        }
+        .symbol-display {
+            font-size: 2.25rem;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+        .symbol-card:hover .symbol-display {
+            transform: scale(1.1);
+        }
+        .symbol-name {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .symbol-usage {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* 新功能区块 */
+        .tool-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            margin-bottom: 32px;
+            backdrop-filter: blur(12px);
+        }
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .tool-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--gradient-1);
+        }
+        .tool-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        .tool-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* 评估指标表格 */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .metric-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+        .metric-card:hover {
+            border-color: var(--border-hover);
+        }
+        .metric-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-light);
+            margin-bottom: 8px;
+        }
+        .metric-formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+        .metric-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .metric-range {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* 代码片段 */
+        .code-snippets {
+            display: grid;
+            gap: 16px;
+        }
+        .code-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .code-card:hover {
+            border-color: var(--border-hover);
+        }
+        .code-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .code-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .code-card-lang {
+            font-size: 0.7rem;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .code-block {
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            overflow-x: auto;
+            white-space: pre;
+            position: relative;
+        }
+        .code-copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .code-copy-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+        .code-comment { color: #6b7280; }
+        .code-keyword { color: #c084fc; }
+        .code-string { color: #86efac; }
+        .code-func { color: #93c5fd; }
+        .code-number { color: #fbbf24; }
+
+        /* 公式模板 */
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .formula-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .formula-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+        .formula-card.copied {
+            border-color: var(--success);
+            background: var(--success-glow);
+        }
+        .formula-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .formula-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--accent-light);
+            background: var(--bg-secondary);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .formula-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* 模型速查 */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .model-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+        .model-card:hover {
+            border-color: var(--border-hover);
+        }
+        .model-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .model-type {
+            font-size: 0.7rem;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            padding: 2px 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .model-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .model-params {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .model-params strong {
+            color: var(--text-primary);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 10000;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-lg);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 主题切换 */
+        .theme-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+        .theme-toggle:hover {
+            border-color: var(--accent);
+            transform: scale(1.1);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+
+
+        /* 文献管理器 */
+        .lit-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+        .lit-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .lit-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .lit-form-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .lit-form-group input {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .lit-form-group input:focus {
+            border-color: var(--accent);
+        }
+        .lit-form-group input::placeholder {
+            color: var(--text-muted);
+        }
+        .lit-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+        }
+        .lit-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .lit-btn.primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+        .lit-btn.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        .lit-btn.secondary {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .lit-btn.secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+        .lit-btn.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+        .lit-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+        .lit-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .lit-entry {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .lit-entry:hover {
+            border-color: var(--border-hover);
+        }
+        .lit-entry-content { flex: 1; }
+        .lit-entry-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        .lit-entry-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .lit-entry-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .lit-keyword {
+            font-size: 0.65rem;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .lit-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* 移动端菜单按钮 */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            width: 44px;
+            height: 44px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 99;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .mobile-menu-btn {
+                display: flex;
+            }
+            .mobile-overlay.active {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 24px 16px;
+                padding-top: 72px;
+            }
+            .symbols-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            .metrics-grid,
+            .formula-grid,
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .symbols-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .symbol-display {
+                font-size: 1.75rem;
+                height: 60px;
+            }
+        }
+
+        /* 计算器 */
+        .calc-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .calc-input-area textarea {
+            width: 100%;
+            height: 120px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 12px;
+            resize: vertical;
+            outline: none;
+        }
+        .calc-input-area textarea:focus {
+            border-color: var(--accent);
+        }
+        .calc-input-area label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .calc-btn {
+            background: var(--gradient-1);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+            width: 100%;
+        }
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+        }
+        .calc-results {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+        .calc-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .calc-result-item:last-child { border-bottom: none; }
+        .calc-result-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .calc-result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+        .calc-result-value.good { color: var(--success); }
+        .calc-result-value.warn { color: #f59e0b; }
+        .calc-result-value.bad { color: #ef4444; }
+        .calc-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* 数据集卡片 */
+        .dataset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .dataset-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .dataset-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+        .dataset-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .dataset-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-right: 4px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .dataset-tag.us { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .dataset-tag.global { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .dataset-tag.china { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .dataset-tag.basin { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .dataset-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        .dataset-meta {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        .dataset-meta strong { color: var(--text-primary); }
+        .dataset-link {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: var(--accent-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .dataset-link:hover { text-decoration: underline; }
+
+        /* 研究流程 */
+        .workflow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+        }
+        .workflow-step {
+            display: flex;
+            gap: 16px;
+            padding: 20px 0;
+            position: relative;
+        }
+        .workflow-step::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 56px;
+            bottom: -4px;
+            width: 2px;
+            background: var(--border-color);
+        }
+        .workflow-step:last-child::before { display: none; }
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-light);
+            flex-shrink: 0;
+            z-index: 1;
+        }
+        .step-content {
+            flex: 1;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+        }
+        .step-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .step-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .step-tags {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .step-tag {
+            font-size: 0.65rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        /* 学习路线 */
+        .roadmap-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .roadmap-phase {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .roadmap-phase::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+        .roadmap-phase.phase-1::before { background: linear-gradient(90deg, #10b981, #34d399); }
+        .roadmap-phase.phase-2::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .roadmap-phase.phase-3::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+        .roadmap-phase.phase-4::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .roadmap-phase.phase-5::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .phase-time {
+            font-size: 0.7rem;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .phase-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .phase-items {
+            list-style: none;
+            padding: 0;
+        }
+        .phase-items li {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .phase-items li:last-child { border-bottom: none; }
+        .phase-items li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        /* 文献卡片 */
+
+        /* 时序图表 */
+        .chart-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-top: 16px;
+            position: relative;
+        }
+        .chart-canvas {
+            width: 100%;
+            height: 300px;
+            display: block;
+            cursor: crosshair;
+        }
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .chart-controls label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .chart-controls select, .chart-controls input {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            padding: 6px 10px;
+            outline: none;
+        }
+        .chart-controls select:focus, .chart-controls input:focus {
+            border-color: var(--accent);
+        }
+        .chart-info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .chart-legend span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chart-legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .category-section {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        .category-section:nth-child(2) { animation-delay: 0.1s; }
+        .category-section:nth-child(3) { animation-delay: 0.2s; }
+        .category-section:nth-child(4) { animation-delay: 0.3s; }
+        .category-section:nth-child(5) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="bg-decoration"></div>
+
+    <!-- 移动端菜单按钮 -->
+    <button class="mobile-menu-btn" onclick="toggleSidebar()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+    </button>
+    <div class="mobile-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 8l4 4 8-8"/>
+        </svg>
+        <span>已复制到剪贴板</span>
+    </div>
+
+    <!-- 主题切换按钮 -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="切换明暗主题">
+        <span id="themeIcon">☀️</span>
+    </button>
+
+    <div class="app-layout">
+        <!-- 侧边栏 -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">HydroAI Toolkit</div>
+                <div class="sidebar-subtitle">水文AI研究工具箱</div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">符号工具</div>
+                <a class="nav-item active" href="#units" onclick="scrollToSection('units')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                    水文单位
+                    <span class="nav-badge">12</span>
+                </a>
+                <a class="nav-item" href="#greek" onclick="scrollToSection('greek')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+                    希腊字母
+                    <span class="nav-badge">21</span>
+                </a>
+                <a class="nav-item" href="#math" onclick="scrollToSection('math')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+                    数学符号
+                    <span class="nav-badge">18</span>
+                </a>
+                <a class="nav-item" href="#subscript" onclick="scrollToSection('subscript')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
+                    上下标
+                    <span class="nav-badge">20</span>
+                </a>
+                <a class="nav-item" href="#hydrology" onclick="scrollToSection('hydrology')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+                    水文符号
+                    <span class="nav-badge">16</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">研究工具</div>
+                <a class="nav-item" href="#metrics" onclick="scrollToSection('metrics')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    评估指标
+                </a>
+                <a class="nav-item" href="#code" onclick="scrollToSection('code')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+                    代码片段
+                </a>
+                <a class="nav-item" href="#latex" onclick="scrollToSection('latex')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+                    LaTeX公式
+                </a>
+                <a class="nav-item" href="#visualization" onclick="scrollToSection('visualization')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    时序可视化
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">研究助手</div>
+                <a class="nav-item" href="#calculator" onclick="scrollToSection('calculator')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h4"/></svg>
+                    指标计算器
+                </a>
+                <a class="nav-item" href="#preprocessing" onclick="scrollToSection('preprocessing')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                    数据预处理
+                </a>
+                <a class="nav-item" href="#calibration" onclick="scrollToSection('calibration')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                    参数率定
+                </a>
+                <a class="nav-item" href="#literature" onclick="scrollToSection('literature')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+                    文献管理
+                </a>
+            </div>
+        </nav>
+
+        <!-- 主内容 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <div class="top-bar">
+                <h1 class="page-title">符号与工具</h1>
+                <div class="search-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索符号、公式、代码...">
+                    <span class="search-shortcut">⌘K</span>
+                </div>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <svg width="20" height="20" fill="none" stroke="#818cf8" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                    </div>
+                    <div class="stat-value">87</div>
+                    <div class="stat-label">符号总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg width="20" height="20" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">评估指标</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon cyan">
+                        <svg width="20" height="20" fill="none" stroke="#22d3ee" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+                    </div>
+                    <div class="stat-value">16</div>
+                    <div class="stat-label">代码片段</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">
+                        <svg width="20" height="20" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">可视化工具</div>
+                </div>
+            </div>
+
+            <!-- 水文单位 -->
+            <section class="category-section" id="units">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                    </div>
+                    <h2 class="category-title">水文常用单位</h2>
+                    <span class="category-count">12 个符号</span>
+                </div>
+                <div class="symbols-grid">
+                    <div class="symbol-card" data-symbol="m³/s" data-name="立方米每秒">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">m³/s</div>
+                        <div class="symbol-name">立方米每秒</div>
+                        <div class="symbol-usage">流量单位，水文预报</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="m³·s⁻¹" data-name="立方米每秒国际">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">m³·s⁻¹</div>
+                        <div class="symbol-name">立方米每秒</div>
+                        <div class="symbol-usage">国际期刊标准写法</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="mm" data-name="毫米">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">mm</div>
+                        <div class="symbol-name">毫米</div>
+                        <div class="symbol-usage">降雨/蒸发单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="km²" data-name="平方千米">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">km²</div>
+                        <div class="symbol-name">平方千米</div>
+                        <div class="symbol-usage">流域面积单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ha" data-name="公顷">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ha</div>
+                        <div class="symbol-name">公顷</div>
+                        <div class="symbol-usage">土地面积单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="mm/h" data-name="毫米每小时雨强">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">mm/h</div>
+                        <div class="symbol-name">毫米每小时</div>
+                        <div class="symbol-usage">雨强单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="mm/d" data-name="毫米每天">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">mm/d</div>
+                        <div class="symbol-name">毫米每天</div>
+                        <div class="symbol-usage">日降雨量单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="m/s" data-name="米每秒流速">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">m/s</div>
+                        <div class="symbol-name">米每秒</div>
+                        <div class="symbol-usage">流速单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="m" data-name="米水位">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">m</div>
+                        <div class="symbol-name">米</div>
+                        <div class="symbol-usage">水位单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="L/s" data-name="升每秒">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">L/s</div>
+                        <div class="symbol-name">升每秒</div>
+                        <div class="symbol-usage">小流量单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="m³" data-name="立方米">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">m³</div>
+                        <div class="symbol-name">立方米</div>
+                        <div class="symbol-usage">体积单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="kg/m³" data-name="千克每立方米密度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">kg/m³</div>
+                        <div class="symbol-name">千克每立方米</div>
+                        <div class="symbol-usage">密度单位</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 希腊字母 -->
+            <section class="category-section" id="greek">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+                    </div>
+                    <h2 class="category-title">希腊字母（水文参数常用）</h2>
+                    <span class="category-count">21 个符号</span>
+                </div>
+                <div class="symbols-grid">
+                    <div class="symbol-card" data-symbol="α" data-name="Alpha衰减系数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">α</div>
+                        <div class="symbol-name">Alpha</div>
+                        <div class="symbol-usage">衰减系数/形状参数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="β" data-name="Beta指数参数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">β</div>
+                        <div class="symbol-name">Beta</div>
+                        <div class="symbol-usage">指数参数/分配系数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="γ" data-name="Gamma皮尔逊分布">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">γ</div>
+                        <div class="symbol-name">Gamma</div>
+                        <div class="symbol-usage">皮尔逊III型分布参数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="δ" data-name="Delta差值变化量">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">δ</div>
+                        <div class="symbol-name">Delta</div>
+                        <div class="symbol-usage">差值/变化量</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ε" data-name="Epsilon误差项">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ε</div>
+                        <div class="symbol-name">Epsilon</div>
+                        <div class="symbol-usage">误差项/小正数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ζ" data-name="Zeta阻尼系数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ζ</div>
+                        <div class="symbol-name">Zeta</div>
+                        <div class="symbol-usage">阻尼系数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="η" data-name="Eta效率系数水位">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">η</div>
+                        <div class="symbol-name">Eta</div>
+                        <div class="symbol-usage">效率系数/水位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="θ" data-name="Theta土壤含水量">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">θ</div>
+                        <div class="symbol-name">Theta</div>
+                        <div class="symbol-usage">土壤含水量/参数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="κ" data-name="Kappa传导系数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">κ</div>
+                        <div class="symbol-name">Kappa</div>
+                        <div class="symbol-usage">传导系数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="λ" data-name="Lambda波长衰减">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">λ</div>
+                        <div class="symbol-name">Lambda</div>
+                        <div class="symbol-usage">波长/衰减常数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="μ" data-name="Mu均值动力粘度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">μ</div>
+                        <div class="symbol-name">Mu</div>
+                        <div class="symbol-usage">均值/动力粘度</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ν" data-name="Nu运动粘度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ν</div>
+                        <div class="symbol-name">Nu</div>
+                        <div class="symbol-usage">运动粘度</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ξ" data-name="Xi随机变量">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ξ</div>
+                        <div class="symbol-name">Xi</div>
+                        <div class="symbol-usage">随机变量</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="π" data-name="Pi圆周率">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">π</div>
+                        <div class="symbol-name">Pi</div>
+                        <div class="symbol-usage">圆周率</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ρ" data-name="Rho密度相关系数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ρ</div>
+                        <div class="symbol-name">Rho</div>
+                        <div class="symbol-usage">密度/相关系数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="σ" data-name="Sigma标准差应力">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">σ</div>
+                        <div class="symbol-name">Sigma</div>
+                        <div class="symbol-usage">标准差/应力</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="τ" data-name="Tau剪切应力时间滞后">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">τ</div>
+                        <div class="symbol-name">Tau</div>
+                        <div class="symbol-usage">剪切应力/时间滞后</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="φ" data-name="Phi孔隙率势函数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">φ</div>
+                        <div class="symbol-name">Phi</div>
+                        <div class="symbol-usage">孔隙率/势函数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="χ" data-name="Chi卡方分布">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">χ</div>
+                        <div class="symbol-name">Chi</div>
+                        <div class="symbol-usage">卡方分布</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ψ" data-name="Psi势函数流函数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ψ</div>
+                        <div class="symbol-name">Psi</div>
+                        <div class="symbol-usage">势函数/流函数</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ω" data-name="Omega角频率饱和含水量">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ω</div>
+                        <div class="symbol-name">Omega</div>
+                        <div class="symbol-usage">角频率/饱和含水量</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 数学符号 -->
+            <section class="category-section" id="math">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+                    </div>
+                    <h2 class="category-title">数学与统计符号</h2>
+                    <span class="category-count">18 个符号</span>
+                </div>
+                <div class="symbols-grid">
+                    <div class="symbol-card" data-symbol="Σ" data-name="Sigma求和">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">Σ</div>
+                        <div class="symbol-name">Sigma（大写）</div>
+                        <div class="symbol-usage">求和符号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="Π" data-name="Pi连乘">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">Π</div>
+                        <div class="symbol-name">Pi（大写）</div>
+                        <div class="symbol-usage">连乘符号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="Δ" data-name="Delta变化量差值">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">Δ</div>
+                        <div class="symbol-name">Delta（大写）</div>
+                        <div class="symbol-usage">变化量/差值</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="∇" data-name="Nabla梯度散度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">∇</div>
+                        <div class="symbol-name">Nabla</div>
+                        <div class="symbol-usage">梯度/散度/旋度</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="∂" data-name="偏微分">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">∂</div>
+                        <div class="symbol-name">偏微分</div>
+                        <div class="symbol-usage">偏导数符号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="∫" data-name="积分">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">∫</div>
+                        <div class="symbol-name">积分</div>
+                        <div class="symbol-usage">积分符号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="√" data-name="根号平方根">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">√</div>
+                        <div class="symbol-name">根号</div>
+                        <div class="symbol-usage">平方根符号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="∞" data-name="无穷大">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">∞</div>
+                        <div class="symbol-name">无穷</div>
+                        <div class="symbol-usage">无穷大符号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="≈" data-name="约等于">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">≈</div>
+                        <div class="symbol-name">约等于</div>
+                        <div class="symbol-usage">近似相等</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="≠" data-name="不等于">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">≠</div>
+                        <div class="symbol-name">不等于</div>
+                        <div class="symbol-usage">不等号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="≤" data-name="小于等于">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">≤</div>
+                        <div class="symbol-name">小于等于</div>
+                        <div class="symbol-usage">不等号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="≥" data-name="大于等于">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">≥</div>
+                        <div class="symbol-name">大于等于</div>
+                        <div class="symbol-usage">不等号</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="±" data-name="正负误差范围">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">±</div>
+                        <div class="symbol-name">正负</div>
+                        <div class="symbol-usage">误差范围</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="×" data-name="乘号">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">×</div>
+                        <div class="symbol-name">乘号</div>
+                        <div class="symbol-usage">数学乘法</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="÷" data-name="除号">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">÷</div>
+                        <div class="symbol-name">除号</div>
+                        <div class="symbol-usage">数学除法</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="°" data-name="度角度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">°</div>
+                        <div class="symbol-name">度</div>
+                        <div class="symbol-usage">角度单位</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="′" data-name="分角度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">′</div>
+                        <div class="symbol-name">分</div>
+                        <div class="symbol-usage">角度分</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="″" data-name="秒角度">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">″</div>
+                        <div class="symbol-name">秒</div>
+                        <div class="symbol-usage">角度秒</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 上下标 -->
+            <section class="category-section" id="subscript">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
+                    </div>
+                    <h2 class="category-title">上标与下标数字</h2>
+                    <span class="category-count">20 个符号</span>
+                </div>
+                <div class="symbols-grid">
+                    <div class="symbol-card" data-symbol="²" data-name="上标2平方">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">²</div>
+                        <div class="symbol-name">上标2</div>
+                        <div class="symbol-usage">平方（km²、m²）</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="³" data-name="上标3立方">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">³</div>
+                        <div class="symbol-name">上标3</div>
+                        <div class="symbol-usage">立方（m³、km³）</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="¹" data-name="上标1">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">¹</div>
+                        <div class="symbol-name">上标1</div>
+                        <div class="symbol-usage">一次方（m¹）</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁰" data-name="上标0">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁰</div>
+                        <div class="symbol-name">上标0</div>
+                        <div class="symbol-usage">零次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁴" data-name="上标4">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁴</div>
+                        <div class="symbol-name">上标4</div>
+                        <div class="symbol-usage">四次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁵" data-name="上标5">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁵</div>
+                        <div class="symbol-name">上标5</div>
+                        <div class="symbol-usage">五次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁶" data-name="上标6">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁶</div>
+                        <div class="symbol-name">上标6</div>
+                        <div class="symbol-usage">六次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁷" data-name="上标7">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁷</div>
+                        <div class="symbol-name">上标7</div>
+                        <div class="symbol-usage">七次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁸" data-name="上标8">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁸</div>
+                        <div class="symbol-name">上标8</div>
+                        <div class="symbol-usage">八次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="⁹" data-name="上标9">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">⁹</div>
+                        <div class="symbol-name">上标9</div>
+                        <div class="symbol-usage">九次方</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₀" data-name="下标0">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₀</div>
+                        <div class="symbol-name">下标0</div>
+                        <div class="symbol-usage">下标零</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₁" data-name="下标1">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₁</div>
+                        <div class="symbol-name">下标1</div>
+                        <div class="symbol-usage">下标一</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₂" data-name="下标2水">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₂</div>
+                        <div class="symbol-name">下标2</div>
+                        <div class="symbol-usage">下标二（H₂O）</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₃" data-name="下标3">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₃</div>
+                        <div class="symbol-name">下标3</div>
+                        <div class="symbol-usage">下标三</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₄" data-name="下标4">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₄</div>
+                        <div class="symbol-name">下标4</div>
+                        <div class="symbol-usage">下标四</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₅" data-name="下标5">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₅</div>
+                        <div class="symbol-name">下标5</div>
+                        <div class="symbol-usage">下标五</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₆" data-name="下标6">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₆</div>
+                        <div class="symbol-name">下标6</div>
+                        <div class="symbol-usage">下标六</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₇" data-name="下标7">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₇</div>
+                        <div class="symbol-name">下标7</div>
+                        <div class="symbol-usage">下标七</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₈" data-name="下标8">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₈</div>
+                        <div class="symbol-name">下标8</div>
+                        <div class="symbol-usage">下标八</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="₉" data-name="下标9">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">₉</div>
+                        <div class="symbol-name">下标9</div>
+                        <div class="symbol-usage">下标九</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 水文符号 -->
+            <section class="category-section" id="hydrology">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+                    </div>
+                    <h2 class="category-title">水文专业符号</h2>
+                    <span class="category-count">16 个符号</span>
+                </div>
+                <div class="symbols-grid">
+                    <div class="symbol-card" data-symbol="Q" data-name="流量discharge">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">Q</div>
+                        <div class="symbol-name">流量</div>
+                        <div class="symbol-usage">discharge (m³/s)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="P" data-name="降雨precipitation">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">P</div>
+                        <div class="symbol-name">降雨</div>
+                        <div class="symbol-usage">precipitation (mm)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="E" data-name="蒸发evaporation">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">E</div>
+                        <div class="symbol-name">蒸发</div>
+                        <div class="symbol-usage">evaporation (mm)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="ET" data-name="蒸散发evapotranspiration">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">ET</div>
+                        <div class="symbol-name">蒸散发</div>
+                        <div class="symbol-usage">evapotranspiration (mm)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="R" data-name="径流runoff">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">R</div>
+                        <div class="symbol-name">径流</div>
+                        <div class="symbol-usage">runoff (mm)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="S" data-name="储水量storage">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">S</div>
+                        <div class="symbol-name">储水量</div>
+                        <div class="symbol-usage">storage (mm)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="Z" data-name="水位water level">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">Z</div>
+                        <div class="symbol-name">水位</div>
+                        <div class="symbol-usage">water level (m)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="A" data-name="面积area">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">A</div>
+                        <div class="symbol-name">面积</div>
+                        <div class="symbol-usage">area (km²)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="t" data-name="时间time">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">t</div>
+                        <div class="symbol-name">时间</div>
+                        <div class="symbol-usage">time (h, d)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="T" data-name="周期return period">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">T</div>
+                        <div class="symbol-name">周期</div>
+                        <div class="symbol-usage">return period (年)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="K" data-name="水力传导系数">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">K</div>
+                        <div class="symbol-name">水力传导系数</div>
+                        <div class="symbol-usage">hydraulic conductivity</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="n" data-name="糙率Manning">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">n</div>
+                        <div class="symbol-name">糙率</div>
+                        <div class="symbol-usage">Manning's n</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="i" data-name="雨强rainfall intensity">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">i</div>
+                        <div class="symbol-name">雨强</div>
+                        <div class="symbol-usage">rainfall intensity (mm/h)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="f" data-name="下渗率infiltration">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">f</div>
+                        <div class="symbol-name">下渗率</div>
+                        <div class="symbol-usage">infiltration rate (mm/h)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="c" data-name="波速wave celerity">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">c</div>
+                        <div class="symbol-name">波速</div>
+                        <div class="symbol-usage">wave celerity (m/s)</div>
+                    </div>
+                    <div class="symbol-card" data-symbol="v" data-name="流速velocity">
+                        <span class="copy-badge">点击复制</span>
+                        <div class="symbol-display">v</div>
+                        <div class="symbol-name">流速</div>
+                        <div class="symbol-usage">velocity (m/s)</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 新增功能区块 ==================== -->
+
+            <!-- 水文评估指标 -->
+            <section class="category-section" id="metrics">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">水文模型评估指标</h2>
+                            <p class="tool-desc">水文预报常用性能评估指标速查，含公式与参考范围</p>
+                        </div>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-name">NSE</div>
+                            <div class="metric-formula">1 - Σ(Q_obs - Q_sim)² / Σ(Q_obs - Q̄_obs)²</div>
+                            <div class="metric-desc">Nash-Sutcliffe效率系数，水文预报最常用指标。衡量模型相对于使用均值预测的改进程度。</div>
+                            <span class="metric-range">最佳: 1.0 | 可接受: >0.5 | 模拟均值: 0</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">KGE</div>
+                            <div class="metric-formula">1 - √((r-1)² + (β-1)² + (γ-1)²)</div>
+                            <div class="metric-desc">Kling-Gupta效率系数，综合考虑相关性、偏差和变异性，克服NSE的系统性偏差。</div>
+                            <span class="metric-range">最佳: 1.0 | 可接受: >0.5 | r=相关系数, β=偏差比, γ=变异系数比</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">RMSE</div>
+                            <div class="metric-formula">√(Σ(Q_obs - Q_sim)² / n)</div>
+                            <div class="metric-desc">均方根误差，单位与观测值相同，对大误差敏感。</div>
+                            <span class="metric-range">越小越好 | 单位: m³/s 或 mm</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">MAE</div>
+                            <div class="metric-formula">Σ|Q_obs - Q_sim| / n</div>
+                            <div class="metric-desc">平均绝对误差，对异常值不如RMSE敏感，更稳健。</div>
+                            <span class="metric-range">越小越好 | 单位: m³/s 或 mm</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">PBIAS</div>
+                            <div class="metric-formula">Σ(Q_obs - Q_sim) × 100 / Σ(Q_obs)</div>
+                            <div class="metric-desc">百分比偏差，正表示模型低估，负表示模型高估。</div>
+                            <span class="metric-range">最佳: 0% | ±10%良好 | ±25%可接受</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">R²</div>
+                            <div class="metric-formula">(Σ(Q_obs-Q̄)(Q_sim-Q̄))² / (Σ(Q_obs-Q̄)²Σ(Q_sim-Q̄)²)</div>
+                            <div class="metric-desc">决定系数，衡量观测与模拟的线性相关程度，不反映系统偏差。</div>
+                            <span class="metric-range">最佳: 1.0 | 可接受: >0.6</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">RE</div>
+                            <div class="metric-formula">(V_sim - V_obs) / V_obs × 100%</div>
+                            <div class="metric-desc">径流总量相对误差，评估水量平衡。V为总径流量。</div>
+                            <span class="metric-range">最佳: 0% | ±10%良好 | ±20%可接受</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">RSE</div>
+                            <div class="metric-formula">Σ(Q_obs - Q_sim)² / Σ(Q_obs - Q̄_obs)²</div>
+                            <div class="metric-desc">残差平方和与总平方和之比，RSE = 1 - NSE。越小越好。</div>
+                            <span class="metric-range">最佳: 0 | <0.5可接受 | =1表示模型等同均值预测</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Python代码片段 -->
+            <section class="category-section" id="code">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: var(--gradient-2);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">水文AI常用代码片段</h2>
+                            <p class="tool-desc">Python水文数据处理与模型评估常用代码，点击即可复制</p>
+                        </div>
+                    </div>
+                    <div class="code-snippets">
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">计算NSE效率系数</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-keyword">def</span> <span class="code-func">nash_sutcliffe</span>(q_obs, q_sim):
+    <span class="code-comment">"""计算Nash-Sutcliffe效率系数"""</span>
+    q_obs, q_sim = np.<span class="code-func">array</span>(q_obs), np.<span class="code-func">array</span>(q_sim)
+    numerator = np.<span class="code-func">sum</span>((q_obs - q_sim) ** <span class="code-number">2</span>)
+    denominator = np.<span class="code-func">sum</span>((q_obs - np.<span class="code-func">mean</span>(q_obs)) ** <span class="code-number">2</span>)
+    <span class="code-keyword">return</span> <span class="code-number">1</span> - numerator / denominator
+
+<span class="code-comment"># 使用示例</span>
+nse = <span class="code-func">nash_sutcliffe</span>(observed_flow, simulated_flow)
+<span class="code-func">print</span>(<span class="code-string">f'NSE = {nse:.4f}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">计算KGE效率系数</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-keyword">def</span> <span class="code-func">kling_gupta</span>(q_obs, q_sim):
+    <span class="code-comment">"""计算Kling-Gupta效率系数"""</span>
+    q_obs, q_sim = np.<span class="code-func">array</span>(q_obs), np.<span class="code-func">array</span>(q_sim)
+    r = np.<span class="code-func">corrcoef</span>(q_obs, q_sim)[<span class="code-number">0</span>, <span class="code-number">1</span>]
+    beta = np.<span class="code-func">mean</span>(q_sim) / np.<span class="code-func">mean</span>(q_obs)
+    gamma = (np.<span class="code-func">std</span>(q_sim) / np.<span class="code-func">mean</span>(q_sim)) / \
+            (np.<span class="code-func">std</span>(q_obs) / np.<span class="code-func">mean</span>(q_obs))
+    <span class="code-keyword">return</span> <span class="code-number">1</span> - np.<span class="code-func">sqrt</span>((r-<span class="code-number">1</span>)**<span class="code-number">2</span> + (beta-<span class="code-number">1</span>)**<span class="code-number">2</span> + (gamma-<span class="code-number">1</span>)**<span class="code-number">2</span>)
+
+<span class="code-comment"># 使用示例</span>
+kge = <span class="code-func">kling_gupta</span>(observed_flow, simulated_flow)
+<span class="code-func">print</span>(<span class="code-string">f'KGE = {kge:.4f}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">水文数据标准化</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">from</span> sklearn.preprocessing <span class="code-keyword">import</span> MinMaxScaler, StandardScaler
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-comment"># Min-Max归一化到[0,1]</span>
+scaler = MinMaxScaler()
+data_normalized = scaler.<span class="code-func">fit_transform</span>(data.<span class="code-func">reshape</span>(-<span class="code-number">1</span>, <span class="code-number">1</span>))
+
+<span class="code-comment"># Z-score标准化（均值0，标准差1）</span>
+scaler = StandardScaler()
+data_standardized = scaler.<span class="code-func">fit_transform</span>(data.<span class="code-func">reshape</span>(-<span class="code-number">1</span>, <span class="code-number">1</span>))
+
+<span class="code-comment"># 反归一化</span>
+data_original = scaler.<span class="code-func">inverse_transform</span>(data_normalized)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">时间序列滑动窗口</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-keyword">def</span> <span class="code-func">create_sequences</span>(data, lookback, horizon=<span class="code-number">1</span>):
+    <span class="code-comment">"""创建LSTM训练用的时间序列样本"""</span>
+    X, y = [], []
+    <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-func">range</span>(<span class="code-func">len</span>(data) - lookback - horizon + <span class="code-number">1</span>):
+        X.<span class="code-func">append</span>(data[i:i+lookback])
+        y.<span class="code-func">append</span>(data[i+lookback:i+lookback+horizon])
+    <span class="code-keyword">return</span> np.<span class="code-func">array</span>(X), np.<span class="code-func">array</span>(y)
+
+<span class="code-comment"># 使用示例：用过去30天预测未来1天</span>
+lookback = <span class="code-number">30</span>
+X, y = <span class="code-func">create_sequences</span>(flow_data, lookback, horizon=<span class="code-number">1</span>)
+<span class="code-func">print</span>(<span class="code-string">f'X shape: {X.shape}, y shape: {y.shape}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">绘制水文过程线</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> matplotlib.pyplot <span class="code-keyword">as</span> plt
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+fig, ax = plt.<span class="code-func">subplots</span>(figsize=(<span class="code-number">12</span>, <span class="code-number">5</span>))
+ax.<span class="code-func">plot</span>(dates, q_obs, <span class="code-string">'b-'</span>, label=<span class="code-string">'Observed'</span>, linewidth=<span class="code-number">1.5</span>)
+ax.<span class="code-func">plot</span>(dates, q_sim, <span class="code-string">'r--'</span>, label=<span class="code-string">'Simulated'</span>, linewidth=<span class="code-number">1.5</span>)
+ax.<span class="code-func">fill_between</span>(dates, q_obs, q_sim, alpha=<span class="code-number">0.3</span>, color=<span class="code-string">'gray'</span>)
+ax.<span class="code-func">set_xlabel</span>(<span class="code-string">'Date'</span>)
+ax.<span class="code-func">set_ylabel</span>(<span class="code-string">'Discharge (m³/s)'</span>)
+ax.<span class="code-func">set_title</span>(<span class="code-string">'Hydrograph Comparison'</span>)
+ax.<span class="code-func">legend</span>()
+ax.<span class="code-func">grid</span>(True, alpha=<span class="code-number">0.3</span>)
+plt.<span class="code-func">tight_layout</span>()
+plt.<span class="code-func">show</span>()<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">LSTM水文预报模型</span>
+                                <span class="code-card-lang">Python (PyTorch)</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> torch
+<span class="code-keyword">import</span> torch.nn <span class="code-keyword">as</span> nn
+
+<span class="code-keyword">class</span> <span class="code-func">HydroLSTM</span>(nn.Module):
+    <span class="code-keyword">def</span> <span class="code-func">__init__</span>(self, input_size, hidden_size, output_size):
+        <span class="code-func">super</span>().<span class="code-func">__init__</span>()
+        self.lstm = nn.<span class="code-func">LSTM</span>(input_size, hidden_size,
+                         batch_first=True, num_layers=<span class="code-number">2</span>,
+                         dropout=<span class="code-number">0.2</span>)
+        self.fc = nn.<span class="code-func">Linear</span>(hidden_size, output_size)
+
+    <span class="code-keyword">def</span> <span class="code-func">forward</span>(self, x):
+        out, _ = self.<span class="code-func">lstm</span>(x)
+        out = self.<span class="code-func">fc</span>(out[:, -<span class="code-number">1</span>, :])  <span class="code-comment"># 取最后时间步</span>
+        <span class="code-keyword">return</span> out
+
+<span class="code-comment"># 使用示例</span>
+model = <span class="code-func">HydroLSTM</span>(input_size=<span class="code-number">5</span>, hidden_size=<span class="code-number">64</span>, output_size=<span class="code-number">1</span>)
+<span class="code-func">print</span>(<span class="code-string">f'参数量: {sum(p.numel() for p in model.parameters()):,}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LaTeX公式模板 -->
+            <section class="category-section" id="latex">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: var(--gradient-3);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">LaTeX公式模板</h2>
+                            <p class="tool-desc">水文论文常用LaTeX公式，点击复制到你的论文中</p>
+                        </div>
+                    </div>
+                    <div class="formula-grid">
+                        <div class="formula-card" data-formula="\text{NSE} = 1 - \frac{\sum_{i=1}^{n}(Q_{obs,i} - Q_{sim,i})^2}{\sum_{i=1}^{n}(Q_{obs,i} - \bar{Q}_{obs})^2}">
+                            <div class="formula-name">Nash-Sutcliffe效率系数</div>
+                            <div class="formula-code">\text{NSE} = 1 - \frac{\sum_{i=1}^{n}(Q_{obs,i} - Q_{sim,i})^2}{\sum_{i=1}^{n}(Q_{obs,i} - \bar{Q}_{obs})^2}</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="\text{KGE} = 1 - \sqrt{(r-1)^2 + (\beta-1)^2 + (\gamma-1)^2}">
+                            <div class="formula-name">Kling-Gupta效率系数</div>
+                            <div class="formula-code">\text{KGE} = 1 - \sqrt{(r-1)^2 + (\beta-1)^2 + (\gamma-1)^2}</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="Q = \frac{1}{n} A R^{2/3} S^{1/2}">
+                            <div class="formula-name">曼宁公式</div>
+                            <div class="formula-code">Q = \frac{1}{n} A R^{2/3} S^{1/2}</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="P - E - Q - \frac{dS}{dt} = 0">
+                            <div class="formula-name">水量平衡方程</div>
+                            <div class="formula-code">P - E - Q - \frac{dS}{dt} = 0</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="f = f_c + (f_0 - f_c)e^{-kt}">
+                            <div class="formula-name">Horton下渗公式</div>
+                            <div class="formula-code">f = f_c + (f_0 - f_c)e^{-kt}</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="P(X>x) = 1 - F(x) = 1 - \left[1 + \xi\left(\frac{x-\mu}{\sigma}\right)\right]^{-1/\xi}">
+                            <div class="formula-name">GEV分布（极值分析）</div>
+                            <div class="formula-code">P(X>x) = 1 - F(x) = 1 - \left[1 + \xi\left(\frac{x-\mu}{\sigma}\right)\right]^{-1/\xi}</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="x_t = \sum_{k=1}^{K} w_k \cdot x_{t-k} + b + \epsilon_t">
+                            <div class="formula-name">AR(K)自回归模型</div>
+                            <div class="formula-code">x_t = \sum_{k=1}^{K} w_k \cdot x_{t-k} + b + \epsilon_t</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                        <div class="formula-card" data-formula="\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(Q_{obs,i} - Q_{sim,i})^2}">
+                            <div class="formula-name">均方根误差</div>
+                            <div class="formula-code">\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(Q_{obs,i} - Q_{sim,i})^2}</div>
+                            <div class="formula-hint">点击复制LaTeX公式</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 时序数据可视化 -->
+            <section class="category-section" id="visualization">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">时序数据可视化</h2>
+                            <p class="tool-desc">粘贴数据，一键绘制水文过程线，快速检查数据质量</p>
+                        </div>
+                    </div>
+                    <div class="chart-controls">
+                        <label>图表类型：</label>
+                        <select id="chartType">
+                            <option value="line">折线图</option>
+                            <option value="scatter">散点图</option>
+                            <option value="line-scatter">折线+散点</option>
+                        </select>
+                        <label style="margin-left:12px;">Y轴标签：</label>
+                        <input type="text" id="chartYLabel" value="Discharge (m³/s)" style="width:160px;">
+                        <label style="margin-left:12px;">标题：</label>
+                        <input type="text" id="chartTitle" value="Hydrograph" style="width:140px;">
+                    </div>
+                    <div class="calc-container">
+                        <div>
+                            <div class="calc-input-area">
+                                <label>数据序列 1（如观测值），每行一个数值</label>
+                                <textarea id="chartData1" placeholder="例如：&#10;120.5&#10;135.2&#10;98.7&#10;..."></textarea>
+                            </div>
+                            <div class="calc-input-area" style="margin-top: 12px;">
+                                <label>数据序列 2（可选，如模拟值）</label>
+                                <textarea id="chartData2" placeholder="留空则只画一条线&#10;115.3&#10;140.1&#10;102.4&#10;..."></textarea>
+                            </div>
+                            <button class="calc-btn" onclick="drawChart()">绘制图表</button>
+                        </div>
+                        <div>
+                            <div class="chart-container" id="chartContainer" style="display:none;">
+                                <canvas id="chartCanvas" class="chart-canvas" width="600" height="300"></canvas>
+                                <div class="chart-legend" id="chartLegend"></div>
+                            </div>
+                            <div id="chartPlaceholder" style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:60px 20px;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+                                在左侧粘贴数据后点击"绘制图表"
+                            </div>
+                            <p class="chart-info">支持粘贴 Excel 列数据。如提供两个序列，将自动叠加显示。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 交互式指标计算器 -->
+            <section class="category-section" id="calculator">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: linear-gradient(135deg, #10b981, #06b6d4);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h4"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">水文指标计算器</h2>
+                            <p class="tool-desc">粘贴观测值和模拟值，一键计算所有常用评估指标</p>
+                        </div>
+                    </div>
+                    <div class="calc-container">
+                        <div>
+                            <div class="calc-input-area">
+                                <label>观测值 (Q_obs)，每行一个数值</label>
+                                <textarea id="obsInput" placeholder="例如：&#10;120.5&#10;135.2&#10;98.7&#10;..."></textarea>
+                            </div>
+                            <div class="calc-input-area" style="margin-top: 12px;">
+                                <label>模拟值 (Q_sim)，每行一个数值</label>
+                                <textarea id="simInput" placeholder="例如：&#10;115.3&#10;140.1&#10;102.4&#10;..."></textarea>
+                            </div>
+                            <p class="calc-hint">支持粘贴 Excel 列数据（直接复制粘贴即可）。两个序列长度必须相同。</p>
+                            <button class="calc-btn" onclick="calculateMetrics()">计算所有指标</button>
+                        </div>
+                        <div>
+                            <div class="calc-results" id="calcResults">
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">NSE (Nash-Sutcliffe)</span>
+                                    <span class="calc-result-value" id="res-nse">—</span>
+                                </div>
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">KGE (Kling-Gupta)</span>
+                                    <span class="calc-result-value" id="res-kge">—</span>
+                                </div>
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">R² (决定系数)</span>
+                                    <span class="calc-result-value" id="res-r2">—</span>
+                                </div>
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">RMSE (均方根误差)</span>
+                                    <span class="calc-result-value" id="res-rmse">—</span>
+                                </div>
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">MAE (平均绝对误差)</span>
+                                    <span class="calc-result-value" id="res-mae">—</span>
+                                </div>
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">PBIAS (%)</span>
+                                    <span class="calc-result-value" id="res-pbias">—</span>
+                                </div>
+                                <div class="calc-result-item">
+                                    <span class="calc-result-label">RE (径流总量误差 %)</span>
+                                    <span class="calc-result-value" id="res-re">—</span>
+                                </div>
+                            </div>
+                            <p class="calc-hint" style="margin-top: 12px;">
+                                <strong>NSE 评级：</strong>>0.75 优秀 | 0.5-0.75 良好 | <0.5 不可接受<br>
+                                <strong>KGE 评级：</strong>>0.75 优秀 | 0.5-0.75 良好 | <0.5 较差<br>
+                                <strong>PBIAS：</strong>±10% 良好 | ±25% 可接受<br>
+                                <strong>RE：</strong>±10% 良好 | ±20% 可接受
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 数据预处理代码 -->
+            <section class="category-section" id="preprocessing">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">数据预处理代码</h2>
+                            <p class="tool-desc">水文数据清洗与预处理常用代码，点击即可复制</p>
+                        </div>
+                    </div>
+                    <div class="code-snippets">
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">缺失值处理</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> pandas <span class="code-keyword">as</span> pd
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-comment"># 查看缺失情况</span>
+<span class="code-func">print</span>(df.<span class="code-func">isnull</span>().<span class="code-func">sum</span>())
+<span class="code-func">print</span>(<span class="code-string">f'缺失率: {df["Q"].isnull().mean()*100:.1f}%'</span>)
+
+<span class="code-comment"># 线性插值（适合连续水文数据）</span>
+df[<span class="code-string">'Q'</span>] = df[<span class="code-string">'Q'</span>].<span class="code-func">interpolate</span>(method=<span class="code-string">'linear'</span>)
+
+<span class="code-comment"># 前向填充（适合阶梯状数据）</span>
+df[<span class="code-string">'Q'</span>] = df[<span class="code-string">'Q'</span>].<span class="code-func">fillna</span>(method=<span class="code-string">'ffill'</span>)
+
+<span class="code-comment"># 时间加权插值（考虑时间间隔）</span>
+df = df.<span class="code-func">set_index</span>(<span class="code-string">'date'</span>)
+df[<span class="code-string">'Q'</span>] = df[<span class="code-string">'Q'</span>].<span class="code-func">interpolate</span>(method=<span class="code-string">'time'</span>)
+
+<span class="code-comment"># 标记插值位置（便于后续分析）</span>
+df[<span class="code-string">'Q_interp_flag'</span>] = df[<span class="code-string">'Q'</span>].<span class="code-func">isnull</span>().<span class="code-func">astype</span>(int)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">时间格式转换与重采样</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> pandas <span class="code-keyword">as</span> pd
+
+<span class="code-comment"># 解析各种时间格式</span>
+df[<span class="code-string">'date'</span>] = pd.<span class="code-func">to_datetime</span>(df[<span class="code-string">'date'</span>])
+df[<span class="code-string">'date'</span>] = pd.<span class="code-func">to_datetime</span>(df[<span class="code-string">'date'</span>], format=<span class="code-string">'%Y/%m/%d'</span>)
+df[<span class="code-string">'date'</span>] = pd.<span class="code-func">to_datetime</span>(df[<span class="code-string">'date'</span>], format=<span class="code-string">'%Y%m%d'</span>)
+
+<span class="code-comment"># 设置时间索引</span>
+df = df.<span class="code-func">set_index</span>(<span class="code-string">'date'</span>).<span class="code-func">sort_index</span>()
+
+<span class="code-comment"># 重采样：小时 → 日（取均值/求和）</span>
+daily = df[<span class="code-string">'Q'</span>].<span class="code-func">resample</span>(<span class="code-string">'D'</span>).<span class="code-func">mean</span>()   <span class="code-comment"># 流量取均值</span>
+precip = df[<span class="code-string">'P'</span>].<span class="code-func">resample</span>(<span class="code-string">'D'</span>).<span class="code-func">sum</span>()   <span class="code-comment"># 降水取累计</span>
+
+<span class="code-comment"># 重采样：日 → 月</span>
+monthly = df[<span class="code-string">'Q'</span>].<span class="code-func">resample</span>(<span class="code-string">'M'</span>).<span class="code-func">mean</span>()
+
+<span class="code-comment"># 提取时间特征（用于ML模型）</span>
+df[<span class="code-string">'month'</span>] = df.index.month
+df[<span class="code-string">'day_of_year'</span>] = df.index.dayofyear
+df[<span class="code-string">'season'</span>] = df.index.month % <span class="code-number">12</span> // <span class="code-number">3</span> + <span class="code-number">1</span><button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">训练/验证/测试集划分</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-comment"># 方法1: 按时间顺序划分（推荐用于时序数据）</span>
+n = <span class="code-func">len</span>(data)
+train_end = <span class="code-func">int</span>(n * <span class="code-number">0.7</span>)
+val_end = <span class="code-func">int</span>(n * <span class="code-number">0.85</span>)
+train = data[:train_end]
+val = data[train_end:val_end]
+test = data[val_end:]
+
+<span class="code-comment"># 方法2: 时间序列交叉验证</span>
+<span class="code-keyword">from</span> sklearn.model_selection <span class="code-keyword">import</span> TimeSeriesSplit
+tscv = TimeSeriesSplit(n_splits=<span class="code-number">5</span>)
+<span class="code-keyword">for</span> train_idx, val_idx <span class="code-keyword">in</span> tscv.<span class="code-func">split</span>(X):
+    X_train, X_val = X[train_idx], X[val_idx]
+    y_train, y_val = y[train_idx], y[val_idx]
+
+<span class="code-comment"># 方法3: 留一年做测试</span>
+train = df[df.index.year < <span class="code-number">2020</span>]
+test = df[df.index.year >= <span class="code-number">2020</span>]
+
+<span class="code-comment"># 常见比例: 70/15/15 或 80/10/10</span>
+<span class="code-comment"># 注意: 水文时序数据严禁随机划分！</span><button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">异常值检测与处理</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+<span class="code-keyword">import</span> pandas <span class="code-keyword">as</span> pd
+
+<span class="code-comment"># 方法1: IQR法（适用于一般异常检测）</span>
+Q1 = df[<span class="code-string">'Q'</span>].<span class="code-func">quantile</span>(<span class="code-number">0.25</span>)
+Q3 = df[<span class="code-string">'Q'</span>].<span class="code-func">quantile</span>(<span class="code-number">0.75</span>)
+IQR = Q3 - Q1
+lower = Q1 - <span class="code-number">1.5</span> * IQR
+upper = Q3 + <span class="code-number">1.5</span> * IQR
+outliers = (df[<span class="code-string">'Q'</span>] < lower) | (df[<span class="code-string">'Q'</span>] > upper)
+
+<span class="code-comment"># 方法2: Z-score法</span>
+<span class="code-keyword">from</span> scipy <span class="code-keyword">import</span> stats
+z_scores = np.<span class="code-func">abs</span>(stats.<span class="code-func">zscore</span>(df[<span class="code-string">'Q'</span>].<span class="code-func">dropna</span>()))
+outliers = z_scores > <span class="code-number">3</span>
+
+<span class="code-comment"># 方法3: 水文阈值法（基于物理意义）</span>
+<span class="code-comment"># 流量不应为负值</span>
+df.loc[df[<span class="code-string">'Q'</span>] < <span class="code-number">0</span>, <span class="code-string">'Q'</span>] = np.nan
+<span class="code-comment"># 设置合理上限（如历史最大值的1.5倍）</span>
+q_max = df[<span class="code-string">'Q'</span>].<span class="code-func">quantile</span>(<span class="code-number">0.999</span>) * <span class="code-number">1.5</span>
+df.loc[df[<span class="code-string">'Q'</span>] > q_max, <span class="code-string">'Q'</span>] = np.nan
+
+<span class="code-comment"># 用插值填补异常值</span>
+df[<span class="code-string">'Q'</span>] = df[<span class="code-string">'Q'</span>].<span class="code-func">interpolate</span>(method=<span class="code-string">'linear'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 参数率定代码 -->
+            <section class="category-section" id="calibration">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: linear-gradient(135deg, #f59e0b, #10b981);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">参数率定代码</h2>
+                            <p class="tool-desc">水文模型参数优化常用算法，点击即可复制</p>
+                        </div>
+                    </div>
+                    <div class="code-snippets">
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">SCE-UA 全局优化算法</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">from</span> scipy.optimize <span class="code-keyword">import</span> differential_evolution
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-keyword">def</span> <span class="code-func">objective</span>(params, obs, forcings):
+    <span class="code-comment">"""目标函数：返回负NSE（因为优化器默认最小化）"""</span>
+    sim = <span class="code-func">run_model</span>(params, forcings)  <span class="code-comment"># 替换为你的模型</span>
+    nse = <span class="code-number">1</span> - np.<span class="code-func">sum</span>((obs-sim)**<span class="code-number">2</span>) / np.<span class="code-func">sum</span>((obs-np.<span class="code-func">mean</span>(obs))**<span class="code-number">2</span>)
+    <span class="code-keyword">return</span> -nse
+
+<span class="code-comment"># 参数范围（根据模型调整）</span>
+bounds = [
+    (<span class="code-number">0.1</span>, <span class="code-number">1.0</span>),   <span class="code-comment"># param1</span>
+    (<span class="code-number">10</span>, <span class="code-number">500</span>),    <span class="code-comment"># param2</span>
+    (<span class="code-number">0.01</span>, <span class="code-number">0.5</span>),  <span class="code-comment"># param3</span>
+]
+
+<span class="code-comment"># 差分进化（SCE-UA的替代，scipy内置）</span>
+result = <span class="code-func">differential_evolution</span>(
+    objective, bounds,
+    args=(obs_data, forcing_data),
+    maxiter=<span class="code-number">500</span>, tol=<span class="code-number">1e-6</span>,
+    seed=<span class="code-number">42</span>, polish=<span class="code-keyword">True</span>
+)
+<span class="code-func">print</span>(<span class="code-string">f'最优参数: {result.x}'</span>)
+<span class="code-func">print</span>(<span class="code-string">f'最优NSE: {-result.fun:.4f}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">贝叶斯优化（超参调优）</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">from</span> skopt <span class="code-keyword">import</span> gp_minimize
+<span class="code-keyword">from</span> skopt.space <span class="code-keyword">import</span> Real, Integer
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-comment"># 定义搜索空间</span>
+space = [
+    Integer(<span class="code-number">16</span>, <span class="code-number">256</span>, name=<span class="code-string">'hidden_size'</span>),
+    Integer(<span class="code-number">1</span>, <span class="code-number">5</span>, name=<span class="code-string">'num_layers'</span>),
+    Real(<span class="code-number">1e-4</span>, <span class="code-number">1e-2</span>, prior=<span class="code-string">'log-uniform'</span>, name=<span class="code-string">'lr'</span>),
+    Real(<span class="code-number">0.0</span>, <span class="code-number">0.5</span>, name=<span class="code-string">'dropout'</span>),
+    Integer(<span class="code-number">7</span>, <span class="code-number">90</span>, name=<span class="code-string">'lookback'</span>),
+]
+
+<span class="code-keyword">def</span> <span class="code-func">objective</span>(params):
+    <span class="code-comment">"""训练模型并返回验证集loss"""</span>
+    hidden, layers, lr, drop, lookback = params
+    model = <span class="code-func">build_model</span>(hidden, layers, lr, drop)
+    val_loss = <span class="code-func">train_and_eval</span>(model, lookback)
+    <span class="code-keyword">return</span> val_loss
+
+<span class="code-comment"># 贝叶斯优化</span>
+result = <span class="code-func">gp_minimize</span>(
+    objective, space,
+    n_calls=<span class="code-number">50</span>,       <span class="code-comment"># 总评估次数</span>
+    n_random_starts=<span class="code-number">10</span>, <span class="code-comment"># 随机探索次数</span>
+    random_state=<span class="code-number">42</span>,
+    verbose=<span class="code-keyword">True</span>
+)
+<span class="code-func">print</span>(<span class="code-string">f'最优超参: {result.x}'</span>)
+<span class="code-func">print</span>(<span class="code-string">f'最优loss: {result.fun:.4f}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                        <div class="code-card">
+                            <div class="code-card-header">
+                                <span class="code-card-title">NSGA-II 多目标优化</span>
+                                <span class="code-card-lang">Python</span>
+                            </div>
+                            <div class="code-block"><span class="code-keyword">from</span> pymoo.algorithms.moo.nsga2 <span class="code-keyword">import</span> NSGA2
+<span class="code-keyword">from</span> pymoo.core.problem <span class="code-keyword">import</span> Problem
+<span class="code-keyword">from</span> pymoo.optimize <span class="code-keyword">import</span> minimize
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-keyword">class</span> <span class="code-func">HydroProblem</span>(Problem):
+    <span class="code-keyword">def</span> <span class="code-func">__init__</span>(self, obs, forcings):
+        <span class="code-func">super</span>().<span class="code-func">__init__</span>(
+            n_var=<span class="code-number">3</span>, n_obj=<span class="code-number">2</span>,
+            xl=np.<span class="code-func">array</span>([<span class="code-number">0.1</span>, <span class="code-number">10</span>, <span class="code-number">0.01</span>]),
+            xu=np.<span class="code-func">array</span>([<span class="code-number">1.0</span>, <span class="code-number">500</span>, <span class="code-number">0.5</span>])
+        )
+        self.obs = obs
+        self.forcings = forcings
+
+    <span class="code-keyword">def</span> <span class="code-func">_evaluate</span>(self, X, out, *args, **kwargs):
+        F = np.<span class="code-func">zeros</span>((<span class="code-func">len</span>(X), <span class="code-number">2</span>))
+        <span class="code-keyword">for</span> i, params <span class="code-keyword">in</span> <span class="code-func">enumerate</span>(X):
+            sim = <span class="code-func">run_model</span>(params, self.forcings)
+            F[i, <span class="code-number">0</span>] = -(<span class="code-number">1</span> - np.<span class="code-func">sum</span>((self.obs-sim)**<span class="code-number">2</span>) /
+                       np.<span class="code-func">sum</span>((self.obs-np.<span class="code-func">mean</span>(self.obs))**<span class="code-number">2</span>))
+            F[i, <span class="code-number">1</span>] = np.<span class="code-func">abs</span>((np.<span class="code-func">sum</span>(sim)-np.<span class="code-func">sum</span>(self.obs)) /
+                           np.<span class="code-func">sum</span>(self.obs) * <span class="code-number">100</span>)
+        out[<span class="code-string">"F"</span>] = F
+
+algorithm = NSGA2(pop_size=<span class="code-number">100</span>)
+result = <span class="code-func">minimize</span>(HydroProblem(obs, forcings), algorithm,
+                  (<span class="code-string">'n_gen'</span>, <span class="code-number">200</span>), verbose=<span class="code-keyword">True</span>)
+<span class="code-comment"># Pareto最优解集</span>
+<span class="code-func">print</span>(<span class="code-string">f'Pareto解数: {len(result.F)}'</span>)<button class="code-copy-btn" onclick="copyCode(this)">复制</button></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 个人文献管理 -->
+            <section class="category-section" id="literature">
+                <div class="tool-section">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="background: linear-gradient(135deg, #06b6d4, #10b981);">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="tool-title">个人文献管理</h2>
+                            <p class="tool-desc">记录你觉得重要的文献，数据保存在浏览器本地</p>
+                        </div>
+                    </div>
+                    <div class="lit-form">
+                        <div class="lit-form-group full-width">
+                            <label>论文标题 *</label>
+                            <input type="text" id="litTitle" placeholder="例如：Long short-term memory networks for rainfall-runoff modelling">
+                        </div>
+                        <div class="lit-form-group">
+                            <label>作者</label>
+                            <input type="text" id="litAuthor" placeholder="例如：Kratzert, F., et al.">
+                        </div>
+                        <div class="lit-form-group">
+                            <label>期刊 / 会议</label>
+                            <input type="text" id="litJournal" placeholder="例如：HESS / NeurIPS 2017">
+                        </div>
+                        <div class="lit-form-group">
+                            <label>年份</label>
+                            <input type="text" id="litYear" placeholder="例如：2023">
+                        </div>
+                        <div class="lit-form-group">
+                            <label>关键词（逗号分隔）</label>
+                            <input type="text" id="litKeywords" placeholder="例如：LSTM, 水文预报, CAMELS">
+                        </div>
+                        <div class="lit-actions">
+                            <button class="lit-btn primary" onclick="addLiterature()">添加文献</button>
+                            <button class="lit-btn secondary" onclick="exportLiterature()">导出 JSON</button>
+                            <button class="lit-btn secondary" onclick="importLiterature()">导入 JSON</button>
+                            <input type="file" id="litImportFile" accept=".json" style="display:none" onchange="handleImport(event)">
+                        </div>
+                    </div>
+                    <div class="lit-count" id="litCount">共 0 篇文献</div>
+                    <div id="litList">
+                        <div class="lit-empty">还没有添加文献，在上方表单中填写信息并点击"添加文献"</div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <p>HydroAI Toolkit - 专为水文AI研究设计的工具箱</p>
+                <p style="margin-top: 8px;">点击符号/公式即可复制 | 快捷键 <kbd style="background: var(--bg-glass); padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border-color); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;">⌘K</kbd> 快速搜索</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // 侧边栏切换
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.mobile-overlay').classList.toggle('active');
+        }
+
+        // 平滑滚动
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // 移动端关闭侧边栏
+                if (window.innerWidth <= 1024) {
+                    toggleSidebar();
+                }
+            }
+        }
+
+        // Toast提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.querySelector('span').textContent = message || '已复制到剪贴板';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 复制到剪贴板
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // 符号卡片点击
+        document.querySelectorAll('.symbol-card').forEach(card => {
+            card.addEventListener('click', async function() {
+                const symbol = this.getAttribute('data-symbol');
+                await copyToClipboard(symbol);
+                this.classList.add('copied');
+                showToast(`已复制: ${symbol}`);
+                setTimeout(() => this.classList.remove('copied'), 1500);
+            });
+        });
+
+        // LaTeX公式卡片点击
+        document.querySelectorAll('.formula-card').forEach(card => {
+            card.addEventListener('click', async function() {
+                const formula = this.getAttribute('data-formula');
+                await copyToClipboard(formula);
+                this.classList.add('copied');
+                showToast('LaTeX公式已复制');
+                setTimeout(() => this.classList.remove('copied'), 1500);
+            });
+        });
+
+        // 代码块复制按钮
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement;
+            const code = codeBlock.textContent.replace('复制', '').trim();
+            copyToClipboard(code);
+            btn.textContent = '已复制!';
+            showToast('代码已复制');
+            setTimeout(() => btn.textContent = '复制', 1500);
+        }
+
+        // 搜索功能
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', function() {
+            const term = this.value.toLowerCase().trim();
+            if (!term) {
+                document.querySelectorAll('.symbol-card').forEach(c => c.classList.remove('hidden'));
+                document.querySelectorAll('.metric-card, .code-card, .formula-card, .lit-entry').forEach(c => c.style.display = '');
+                document.querySelectorAll('.category-section').forEach(s => s.style.display = '');
+                return;
+            }
+            // 搜索符号卡片
+            document.querySelectorAll('.symbol-card').forEach(card => {
+                const symbol = card.getAttribute('data-symbol').toLowerCase();
+                const name = (card.getAttribute('data-name') || '').toLowerCase();
+                const usage = (card.querySelector('.symbol-usage')?.textContent || '').toLowerCase();
+                const match = symbol.includes(term) || name.includes(term) || usage.includes(term);
+                card.classList.toggle('hidden', !match);
+            });
+            // 搜索其他卡片（指标、代码、模型、公式、数据集、文献）
+            document.querySelectorAll('.metric-card, .code-card, .formula-card, .lit-entry').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(term) ? '' : 'none';
+            });
+            // 隐藏空分类
+            document.querySelectorAll('.category-section').forEach(section => {
+                const visible = section.querySelectorAll('.symbol-card:not(.hidden)');
+                const symbolsGrid = section.querySelector('.symbols-grid');
+                const otherCards = section.querySelectorAll('.metric-card, .code-card, .formula-card, .lit-entry');
+                const otherVisible = Array.from(otherCards).filter(c => c.style.display !== 'none');
+                if (symbolsGrid) {
+                    section.style.display = visible.length > 0 ? '' : 'none';
+                } else if (otherCards.length > 0) {
+                    section.style.display = otherVisible.length > 0 ? '' : 'none';
+                }
+            });
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+            if (e.key === 'Escape') {
+                searchInput.blur();
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input'));
+            }
+        });
+
+        // 侧边栏高亮当前区块
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        item.classList.toggle('active', item.getAttribute('href') === '#' + id);
+                    });
+                }
+            });
+        }, { threshold: 0.3, rootMargin: '-80px 0px -60% 0px' });
+
+        document.querySelectorAll('.category-section[id]').forEach(section => {
+            observer.observe(section);
+        });
+
+        // 水文指标计算器
+        function calculateMetrics() {
+            const obsText = document.getElementById('obsInput').value.trim();
+            const simText = document.getElementById('simInput').value.trim();
+            if (!obsText || !simText) {
+                alert('请输入观测值和模拟值');
+                return;
+            }
+            const obs = obsText.split(/[\n,;\s]+/).map(Number).filter(v => !isNaN(v));
+            const sim = simText.split(/[\n,;\s]+/).map(Number).filter(v => !isNaN(v));
+            if (obs.length !== sim.length) {
+                alert(`数据长度不一致：观测值 ${obs.length} 个，模拟值 ${sim.length} 个`);
+                return;
+            }
+            if (obs.length < 3) {
+                alert('至少需要3个数据点');
+                return;
+            }
+            const n = obs.length;
+            const meanObs = obs.reduce((a, b) => a + b, 0) / n;
+            const meanSim = sim.reduce((a, b) => a + b, 0) / n;
+
+            // NSE
+            const ssRes = obs.reduce((s, o, i) => s + (o - sim[i]) ** 2, 0);
+            const ssTot = obs.reduce((s, o) => s + (o - meanObs) ** 2, 0);
+            const nse = ssTot === 0 ? NaN : 1 - ssRes / ssTot;
+
+            // KGE
+            let sumProd = 0, sumObs2 = 0, sumSim2 = 0;
+            for (let i = 0; i < n; i++) {
+                sumProd += (obs[i] - meanObs) * (sim[i] - meanSim);
+                sumObs2 += (obs[i] - meanObs) ** 2;
+                sumSim2 += (sim[i] - meanSim) ** 2;
+            }
+            const r = sumObs2 === 0 || sumSim2 === 0 ? NaN : sumProd / Math.sqrt(sumObs2 * sumSim2);
+            const beta = meanObs === 0 ? NaN : meanSim / meanObs;
+            const stdObs = Math.sqrt(sumObs2 / n);
+            const stdSim = Math.sqrt(sumSim2 / n);
+            const cvObs = meanObs === 0 ? NaN : stdObs / meanObs;
+            const cvSim = meanSim === 0 ? NaN : stdSim / meanSim;
+            const gamma = cvObs === 0 ? NaN : cvSim / cvObs;
+            const kge = isNaN(r) || isNaN(beta) || isNaN(gamma) ? NaN :
+                1 - Math.sqrt((r - 1) ** 2 + (beta - 1) ** 2 + (gamma - 1) ** 2);
+
+            // R²
+            const r2 = r ** 2;
+
+            // RMSE
+            const rmse = Math.sqrt(ssRes / n);
+
+            // MAE
+            const mae = obs.reduce((s, o, i) => s + Math.abs(o - sim[i]), 0) / n;
+
+            // PBIAS
+            const pbias = meanObs === 0 ? NaN :
+                obs.reduce((s, o, i) => s + (o - sim[i]), 0) * 100 / obs.reduce((s, o) => s + o, 0);
+
+            // RE (径流总量误差)
+            const sumObs = obs.reduce((a, b) => a + b, 0);
+            const sumSim = sim.reduce((a, b) => a + b, 0);
+            const re = sumObs === 0 ? NaN : (sumSim - sumObs) / sumObs * 100;
+
+            // 评级颜色
+            function colorClass(val, thresholds) {
+                if (isNaN(val)) return '';
+                if (thresholds.type === 'max') {
+                    return val >= thresholds.good ? 'good' : val >= thresholds.warn ? 'warn' : 'bad';
+                }
+                return Math.abs(val) <= thresholds.good ? 'good' : Math.abs(val) <= thresholds.warn ? 'warn' : 'bad';
+            }
+
+            function formatVal(v, decimals = 4) {
+                return isNaN(v) ? 'N/A' : v.toFixed(decimals);
+            }
+
+            const setRes = (id, val, thresholds) => {
+                const el = document.getElementById(id);
+                el.textContent = formatVal(val);
+                el.className = 'calc-result-value ' + colorClass(val, thresholds);
+            };
+
+            setRes('res-nse', nse, { type: 'max', good: 0.75, warn: 0.5 });
+            setRes('res-kge', kge, { type: 'max', good: 0.75, warn: 0.5 });
+            setRes('res-r2', r2, { type: 'max', good: 0.75, warn: 0.5 });
+            setRes('res-rmse', rmse, { type: 'min', good: Infinity, warn: Infinity });
+            setRes('res-mae', mae, { type: 'min', good: Infinity, warn: Infinity });
+            setRes('res-pbias', pbias, { type: 'abs', good: 10, warn: 25 });
+            setRes('res-re', re, { type: 'abs', good: 10, warn: 20 });
+        }
+
+        // ============ 主题切换 ============
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('light');
+            const isLight = html.classList.contains('light');
+            document.getElementById('themeIcon').textContent = isLight ? '🌙' : '☀️';
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        }
+        // 初始化主题
+        (function() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light') {
+                document.documentElement.classList.add('light');
+                document.getElementById('themeIcon').textContent = '🌙';
+            }
+        })();
+
+        // ============ 个人文献管理 ============
+        const LIT_KEY = 'hydro_literature';
+
+        function getLiterature() {
+            try { return JSON.parse(localStorage.getItem(LIT_KEY)) || []; } catch { return []; }
+        }
+        function saveLiterature(list) { localStorage.setItem(LIT_KEY, JSON.stringify(list)); }
+
+        function renderLiterature() {
+            const list = getLiterature();
+            const container = document.getElementById('litList');
+            document.getElementById('litCount').textContent = `共 ${list.length} 篇文献`;
+            if (list.length === 0) {
+                container.innerHTML = '<div class="lit-empty">还没有添加文献，在上方表单中填写信息并点击"添加文献"</div>';
+                return;
+            }
+            container.innerHTML = list.map((lit, i) => `
+                <div class="lit-entry">
+                    <div class="lit-entry-content">
+                        <div class="lit-entry-title">${escapeHtml(lit.title)}</div>
+                        <div class="lit-entry-meta">${escapeHtml(lit.author || '')}${lit.year ? ' (' + escapeHtml(lit.year) + ')' : ''}${lit.journal ? ' — ' + escapeHtml(lit.journal) : ''}</div>
+                        <div class="lit-entry-keywords">
+                            ${(lit.keywords || '').split(',').map(k => k.trim()).filter(k => k).map(k => `<span class="lit-keyword">${escapeHtml(k)}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button class="lit-btn danger" onclick="deleteLiterature(${i})">删除</button>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+
+        function addLiterature() {
+            const title = document.getElementById('litTitle').value.trim();
+            if (!title) { alert('请输入论文标题'); return; }
+            const entry = {
+                title,
+                author: document.getElementById('litAuthor').value.trim(),
+                journal: document.getElementById('litJournal').value.trim(),
+                year: document.getElementById('litYear').value.trim(),
+                keywords: document.getElementById('litKeywords').value.trim()
+            };
+            const list = getLiterature();
+            list.push(entry);
+            saveLiterature(list);
+            ['litTitle','litAuthor','litJournal','litYear','litKeywords'].forEach(id => document.getElementById(id).value = '');
+            renderLiterature();
+            showToast('文献已添加');
+        }
+
+        function deleteLiterature(index) {
+            if (!confirm('确定删除这篇文献？')) return;
+            const list = getLiterature();
+            list.splice(index, 1);
+            saveLiterature(list);
+            renderLiterature();
+            showToast('文献已删除');
+        }
+
+        function exportLiterature() {
+            const list = getLiterature();
+            if (list.length === 0) { alert('没有文献可导出'); return; }
+            const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'literature_' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            showToast('已导出 JSON 文件');
+        }
+
+        function importLiterature() { document.getElementById('litImportFile').click(); }
+
+        function handleImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error();
+                    saveLiterature([...getLiterature(), ...imported]);
+                    renderLiterature();
+                    showToast(`已导入 ${imported.length} 篇文献`);
+                } catch { alert('JSON 格式错误，请检查文件'); }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============ 时序数据可视化 ============
+        function drawChart() {
+            const text1 = document.getElementById('chartData1').value.trim();
+            const text2 = document.getElementById('chartData2').value.trim();
+            if (!text1) { alert('请输入至少一个数据序列'); return; }
+
+            const data1 = text1.split(/[\n,;\s]+/).map(Number).filter(v => !isNaN(v));
+            const data2 = text2 ? text2.split(/[\n,;\s]+/).map(Number).filter(v => !isNaN(v)) : [];
+            if (data1.length < 2) { alert('至少需要2个数据点'); return; }
+            if (data2.length > 0 && data2.length !== data1.length) {
+                alert(`两个序列长度不一致：序列1有${data1.length}个，序列2有${data2.length}个`);
+                return;
+            }
+
+            const chartType = document.getElementById('chartType').value;
+            const yLabel = document.getElementById('chartYLabel').value || 'Value';
+            const title = document.getElementById('chartTitle').value || 'Time Series';
+
+            document.getElementById('chartPlaceholder').style.display = 'none';
+            const container = document.getElementById('chartContainer');
+            container.style.display = 'block';
+
+            const canvas = document.getElementById('chartCanvas');
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width - 40;
+            const h = 300;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            // Colors
+            const colors = {
+                line1: '#6366f1', line2: '#ef4444',
+                dot1: '#818cf8', dot2: '#f87171',
+                grid: 'rgba(148,163,184,0.15)', text: '#94a3b8',
+                bg: '#111827'
+            };
+            if (document.documentElement.classList.contains('light')) {
+                colors.grid = 'rgba(0,0,0,0.08)';
+                colors.text = '#64748b';
+                colors.bg = '#ffffff';
+            }
+
+            // Layout
+            const pad = { top: 40, right: 20, bottom: 40, left: 60 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            // Data range
+            const allVals = data2.length > 0 ? [...data1, ...data2] : data1;
+            let yMin = Math.min(...allVals);
+            let yMax = Math.max(...allVals);
+            const yRange = yMax - yMin || 1;
+            yMin -= yRange * 0.05;
+            yMax += yRange * 0.05;
+            const xMin = 0, xMax = data1.length - 1;
+
+            const toX = (i) => pad.left + (i - xMin) / (xMax - xMin || 1) * plotW;
+            const toY = (v) => pad.top + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+            // Grid lines
+            ctx.strokeStyle = colors.grid;
+            ctx.lineWidth = 1;
+            const nTicks = 5;
+            for (let i = 0; i <= nTicks; i++) {
+                const y = pad.top + (plotH / nTicks) * i;
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(w - pad.right, y);
+                ctx.stroke();
+
+                const val = yMax - (yMax - yMin) * (i / nTicks);
+                ctx.fillStyle = colors.text;
+                ctx.font = '11px JetBrains Mono, monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(val.toFixed(1), pad.left - 8, y + 4);
+            }
+
+            // X axis labels
+            ctx.fillStyle = colors.text;
+            ctx.textAlign = 'center';
+            const xTicks = Math.min(6, data1.length);
+            for (let i = 0; i < xTicks; i++) {
+                const idx = Math.round(i / (xTicks - 1) * xMax);
+                ctx.fillText(idx + 1, toX(idx), h - pad.bottom + 20);
+            }
+
+            // Title
+            ctx.fillStyle = colors.text;
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, w / 2, 20);
+
+            // Y label
+            ctx.save();
+            ctx.translate(14, pad.top + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = colors.text;
+            ctx.font = '11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(yLabel, 0, 0);
+            ctx.restore();
+
+            // Draw function
+            function drawLine(data, color, dotColor) {
+                if (chartType === 'line' || chartType === 'line-scatter') {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i < data.length; i++) {
+                        const x = toX(i), y = toY(data[i]);
+                        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+                if (chartType === 'scatter' || chartType === 'line-scatter') {
+                    ctx.fillStyle = dotColor;
+                    for (let i = 0; i < data.length; i++) {
+                        const x = toX(i), y = toY(data[i]);
+                        ctx.beginPath();
+                        ctx.arc(x, y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            drawLine(data1, colors.line1, colors.dot1);
+            if (data2.length > 0) {
+                drawLine(data2, colors.line2, colors.dot2);
+            }
+
+            // Legend
+            const legend = document.getElementById('chartLegend');
+            let html = `<span><span class="chart-legend-dot" style="background:${colors.line1}"></span>序列 1 (${data1.length}点)</span>`;
+            if (data2.length > 0) {
+                html += `<span><span class="chart-legend-dot" style="background:${colors.line2}"></span>序列 2 (${data2.length}点)</span>`;
+            }
+            // Stats
+            const mean1 = (data1.reduce((a, b) => a + b, 0) / data1.length).toFixed(2);
+            const max1 = Math.max(...data1).toFixed(2);
+            const min1 = Math.min(...data1).toFixed(2);
+            html += `<span style="color:var(--text-muted)">序列1: 均值=${mean1}, 最大=${max1}, 最小=${min1}</span>`;
+            legend.innerHTML = html;
+
+            // Hover tooltip
+            canvas.onmousemove = function(e) {
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const idx = Math.round((mx - pad.left) / plotW * xMax);
+                if (idx >= 0 && idx < data1.length) {
+                    canvas.title = `#${idx + 1}: ${data1[idx].toFixed(2)}${data2.length > 0 ? ' | ' + data2[idx].toFixed(2) : ''}`;
+                }
+            };
+        }
+
+        renderLiterature();
+    </script>
+</body>
+</html>

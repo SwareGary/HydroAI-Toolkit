@@ -1,0 +1,9 @@
+# Ignore everything
+*
+
+# Except these files
+!Hydrology.html
+!README.md
+!screenshots/
+!screenshots/*.png
+!.gitignore
